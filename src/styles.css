@@ -1,0 +1,529 @@
+/*
+  styles.css
+  Relaxin Website
+
+  Created by Lakr233 on 8/2/26.
+  Copyright © 2026 OwnGoal Studio.
+  SPDX-License-Identifier: MIT
+*/
+
+@import 'tailwindcss';
+
+/* OwnGoal neutral palette — matches the dithering shader background. */
+:root {
+  --paper: #fafafa; /* neutral-50 */
+  --ink: #171717; /* neutral-900 */
+  --muted: #737373; /* neutral-500 */
+  --accent: #22a94a;
+  --selection: rgb(34 169 74 / 0.28);
+  --danger: #ff3b30;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0a0a0a; /* neutral-950 */
+    --ink: #ededed;
+    --muted: #8a8a8a;
+    --accent: #30d158;
+    --selection: rgb(48 209 88 / 0.3);
+    --danger: #ff453a;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+
+  --font-mono:
+    ui-monospace, 'SF Mono', Menlo, Monaco, 'Cascadia Mono', monospace;
+
+  --animate-blink: blink 1.06s step-end infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.82);
+    }
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* xterm.js sits inside the card and inherits its type; strip the chrome
+   that assumes a full-window terminal. */
+/* The terminal is sized from its container, so its own content must never
+   feed back into that width — otherwise the fit calculation is circular. */
+.terminal-pane {
+  contain: inline-size;
+  /* A scroll box on both screens, with the room a scrollbar would take held
+     open on both. The type size is solved from this element's width, so a bar
+     that appears only in the changelog would resize every glyph on the card —
+     the footer included — the moment the view changed, and the canvas laid out
+     against the wider box would hang over the edge and raise a second bar
+     across the bottom. Nothing here ever scrolls sideways. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent;
+}
+
+.terminal-pane .xterm {
+  padding: 0;
+  cursor: default;
+}
+
+/* Home and platform downloads share the same bottom prompt baseline. */
+.screen-content-home,
+.screen-content-platforms {
+  position: relative;
+  justify-content: flex-end;
+  padding-bottom: 2.4em;
+}
+
+/* Keep the terminal rows intact while home uses the standard block gap. */
+.screen-content-home > .terminal-pane {
+  flex-shrink: 0;
+}
+
+/* Keep the logo inside the fixed portrait frame on narrow phones. */
+@media (max-width: 360px) {
+  .screen-content-home { gap: 0.75em; }
+}
+
+/* Auto top margin keeps the menu bottom-aligned, and collapses on small
+   screens so the content can still scroll. */
+.terminal-pane-downloads {
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-pane-downloads .xterm {
+  flex-shrink: 0;
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
+.terminal-pane .xterm-viewport {
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+.terminal-pane .xterm-screen {
+  margin: 0 auto;
+}
+
+.terminal-pane .xterm-helper-textarea:focus {
+  outline: none;
+}
+
+/* The changelog view: the card holds one height and the entries scroll
+   natively inside it — wheel, touch and scrollbar all behave like any page.
+   The scrolling itself is set up above, on both screens; this is only about
+   keeping the gesture from running on to the page behind it. */
+.terminal-pane-scroll {
+  overscroll-behavior: contain;
+}
+
+/* Switching screens: xterm hands its canvas back a frame after the layout
+   around it has already changed, so for one frame the old screen sits in the
+   new screen's chrome — that is the flicker. The swap happens behind this
+   fade instead, with nothing on screen to catch it out. */
+.metal-screen > * {
+  transition: opacity 110ms ease;
+}
+
+.screen-swapping .metal-screen > * {
+  opacity: 0;
+}
+
+/* Styled as the menu row it replaced: pinned under the scroll window so Back
+   never has to be scrolled to. The screen's flex gap already spaces it. */
+.terminal-back {
+  display: block;
+  width: fit-content;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.terminal-back:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+.terminal-back:disabled { opacity: 0.45; cursor: default; }
+
+/* ============================================================
+   Brushed-metal window: a bezel with the screen recessed into it
+   ============================================================ */
+.metal-window {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgb(0 0 0 / 0.22);
+  border-radius: 12px;
+  padding: 6px;
+  background: linear-gradient(90deg, #c9c8ca 0%, #f4f4f4 42%, #f4f4f4 58%, #c9c8ca 100%);
+  /* box-shadow, not filter: drop-shadow. A filter promotes the whole window
+     into one raster layer, so every repaint inside it — the apple changing
+     frames, the terminal redrawing — re-rasterises the shadow with it, and the
+     edge visibly shimmers on a phone. This is a plain rounded rect, so a
+     box-shadow draws the same thing and is painted independently. */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 12px 18px rgb(0 0 0 / 0.18);
+}
+
+/* the titlebar lives in the bezel, above the screen */
+.metal-titlebar {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 2px 6px;
+}
+
+.metal-lights {
+  width: 46px;
+  flex: none;
+}
+
+.metal-lights::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow:
+    17px 0 0 #febc2e,
+    34px 0 0 #28c840;
+}
+
+.metal-title {
+  flex: 1;
+  /* the lights take 46px on the left, so an equal reservation on the right is
+     what actually centres the title over the window rather than over the gap */
+  margin-right: 46px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgb(0 0 0 / 0.55);
+}
+
+.metal-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgb(0 0 0 / 0.28);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  backdrop-filter: blur(24px);
+}
+
+/* One frame size for every view; details scroll inside, never grow it. */
+.metal-window-portrait {
+  height: auto;
+  aspect-ratio: 5 / 9;
+  flex-shrink: 0;
+}
+
+.terminal-pane[hidden] { display: none; }
+
+.release-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px;
+  font-size: inherit;
+}
+
+.release-page h1 { font-size: 1.25em; font-weight: 700; letter-spacing: -0.04em; }
+.release-page h1:focus { outline: none; }
+.release-page h2 { font-size: 1.1em; font-weight: 700; }
+.release-page p { color: var(--muted); }
+.release-page-header { margin-bottom: 20px; }
+.release-page-header p { margin-top: 5px; }
+.release-page-body { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+.release-page button { cursor: pointer; }
+.release-page button:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+.release-page button:disabled { opacity: 0.45; cursor: default; }
+.platform-switch { display: flex; gap: 16px; margin-bottom: 16px; border-bottom: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
+.platform-switch button { color: var(--muted); padding: 0 0 9px; border-bottom: 2px solid transparent; }
+.platform-switch button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.compatibility-table { width: 100%; border-collapse: collapse; font-size: inherit; }
+.compatibility-table th { color: var(--muted); font-weight: 400; text-align: left; padding-bottom: 7px; }
+.compatibility-table td { padding: 9px 0; vertical-align: top; border-top: 1px solid color-mix(in srgb, var(--muted) 15%, transparent); }
+.compatibility-table td:first-child { padding-right: 10px; }
+.compatibility-table td:last-child { white-space: nowrap; }
+.compatibility-note { margin-top: 15px; font-size: inherit; line-height: 1.65; }
+
+@media (prefers-color-scheme: dark) {
+  .metal-window {
+    border-color: rgb(0 0 0 / 0.7);
+    /* a wider ramp than the light bezel needs: against a near-black page the
+       dark end of the metal would otherwise dissolve into the backdrop and the
+       window would lose its edge */
+    background: linear-gradient(
+      90deg,
+      #333336 0%,
+      #5e5e63 42%,
+      #5e5e63 58%,
+      #333336 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 12px 24px rgb(0 0 0 / 0.55);
+  }
+
+  .metal-title {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .metal-screen {
+    border-color: rgb(0 0 0 / 0.6);
+  }
+}
+
+/* ============================================================
+   The apple: eaten frame by frame, core flung onto the desk
+   ============================================================ */
+/* hugs the apple rather than stretching across the column, so the tossed core
+   can be spawned exactly on the centre the apple occupied */
+.snack-stage {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  cursor: pointer;
+  transform-origin: 50% 70%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the shake lives on the inner wrapper so it never fights the toss and spawn
+   animations running on the stage itself */
+.snack-inner {
+  display: block;
+}
+
+@media (hover: hover) {
+  .snack-stage:hover .snack-inner {
+    animation: snack-shake 400ms linear infinite;
+  }
+}
+
+@keyframes snack-shake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate(-1.5px, 1px) rotate(-2.6deg);
+  }
+  40% {
+    transform: translate(1.5px, -1px) rotate(2.6deg);
+  }
+  60% {
+    transform: translate(-1px, -1.5px) rotate(-1.6deg);
+  }
+  80% {
+    transform: translate(1px, 1.5px) rotate(1.6deg);
+  }
+}
+
+/* the stage just clears; the real core is handed to the physics layer */
+.snack-stage.toss {
+  opacity: 0;
+}
+
+.snack-stage.spawn {
+  animation: snack-spawn 430ms cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+@keyframes snack-spawn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* one frame of the strip, stepped by background-position */
+.snack-photo {
+  width: 64px;
+  height: 77px;
+  background-repeat: no-repeat;
+  background-size: 700% 100%;
+}
+
+/* tossed cores live above the page but never intercept the pointer */
+#pile {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* a fixed box so the solver can treat every core as the same shape */
+#pile .core {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: var(--box-w, 64px);
+  height: var(--box-h, 77px);
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  /* only the cores take the pointer, never the whole overlay */
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* the inner wrapper carries the dismiss animation, so the outer element is
+   free to keep applying the simulated position each frame */
+#pile .core-inner {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+#pile .core.poof {
+  pointer-events: none;
+}
+
+#pile .core.poof .core-inner {
+  animation: core-poof 260ms cubic-bezier(0.35, 0, 0.5, 1) forwards;
+}
+
+@keyframes core-poof {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  /* a fast pinch inward, then gone — the shards do the rest */
+  18% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+}
+
+/* the debris sits outside the core, so it is not shrunk by the core's own scale */
+#pile .puff {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Grains, not smoke. A soft gradient blob reads as a puff however fast it
+   moves; a small opaque dot that leaves quickly and slows down reads as debris.
+   Tinted from the page's ink so it carries on paper and dark alike. */
+#pile .puff i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  /* out hard, then decelerating — the ease is what sells the burst */
+  animation: puff-out 420ms cubic-bezier(0.05, 0.8, 0.25, 1) forwards;
+}
+
+#pile .puff .puff-ring {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  background: radial-gradient(
+    circle,
+    transparent 46%,
+    color-mix(in srgb, var(--ink) 30%, transparent) 62%,
+    transparent 74%
+  );
+  animation: puff-ring 320ms cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes puff-out {
+  from {
+    transform: rotate(var(--a)) translateY(0) scale(var(--s));
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    /* shrinking rather than swelling: debris recedes, smoke expands */
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(calc(var(--s) * 0.4));
+    opacity: 0;
+  }
+}
+
+@keyframes puff-ring {
+  from {
+    transform: scale(0.2);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* a thumb needs a bigger target than a cursor does */
+@media (pointer: coarse) {
+  #pile .snack-photo {
+    width: 116px;
+    height: 139px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

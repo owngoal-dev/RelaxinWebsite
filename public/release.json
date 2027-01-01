@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "releaseVersion": "v0.5.7",
+  "repository": "owngoal-dev/RelaxinWebsite",
+  "releaseUrl": "https://github.com/owngoal-dev/RelaxinWebsite/releases/tag/v0.5.7",
+  "packages": {
+    "ipa": {
+      "filename": "Relaxin-0.5.7.ipa",
+      "url": "https://github.com/owngoal-dev/RelaxinWebsite/releases/download/v0.5.7/Relaxin-0.5.7.ipa",
+      "size": 37211518,
+      "sha256": "c54ea11d88b5406b0f3295c438d595a550aa0f7c696a6a2bf272af3a91f9a383"
+    },
+    "tipa": {
+      "filename": "Relaxin-0.5.7.tipa",
+      "url": "https://github.com/owngoal-dev/RelaxinWebsite/releases/download/v0.5.7/Relaxin-0.5.7.tipa",
+      "size": 37316062,
+      "sha256": "e6e23af75c9b0743424a63682659f7896e6b28dbf5eadaaf5261a61ab28eb3b4"
+    },
+    "tvos": {
+      "filename": "RelaxinTV-0.5.7.ipa",
+      "url": "https://github.com/owngoal-dev/RelaxinWebsite/releases/download/v0.5.7/RelaxinTV-0.5.7.ipa",
+      "size": 29990993,
+      "sha256": "091060f74c538dfc29f8eb51652e853579152d92ebca722dce7d5b082fead117"
+    },
+    "visionos": {
+      "filename": "RelaxinVision-0.5.7.ipa",
+      "url": "https://github.com/owngoal-dev/RelaxinWebsite/releases/download/v0.5.7/RelaxinVision-0.5.7.ipa",
+      "size": 37756869,
+      "sha256": "3b3c4c99fd6e3c1823f5999b197b3f5023393e90af6647a3af9347f55e136da1"
+    }
+  }
+}
