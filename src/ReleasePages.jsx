@@ -35,8 +35,8 @@ const SUPPORT = {
 };
 
 const BETA_ROWS = [
-  ['iPad Pro 11" (2nd, iPad8,9)', 'A12Z', true, '27.0–27.0.1', 'Available'],
-  ['iPad Pro 11" / 12.9" (2020)', 'A12Z', false, '27.0–27.0.1', 'Planned'],
+  ['iPad Pro 11" (2nd, iPad8,9 / iPad8,10)', 'A12Z', true, '27.0–27.0.1', 'Available'],
+  ['iPad Pro 12.9" (4th, iPad8,11 / iPad8,12)', 'A12Z', true, '27.0–27.0.1', 'Available'],
   ['iPhone 11 (iPhone12,1)', 'A13', false, '27.0–27.0.1', 'Finalizing'],
   ['iPhone 11 Pro / Pro Max / SE (2nd)', 'A13', false, '27.0–27.0.1', 'Planned'],
   ['iPad (9th)', 'A13', false, '27.0–27.0.1', 'Planned'],

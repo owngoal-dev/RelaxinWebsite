@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "releaseVersion": "v0.1.3",
+  "releaseVersion": "v0.1.4",
   "repository": "owngoal-dev/RelaxinWebsite",
-  "releaseUrl": "https://github.com/owngoal-dev/RelaxinWebsite/releases/tag/v0.1.3",
+  "releaseUrl": "https://github.com/owngoal-dev/RelaxinWebsite/releases/tag/v0.1.4",
   "packages": {
     "ipa": {
-      "filename": "Relaxin27-0.1.3.ipa",
-      "url": "https://github.com/owngoal-dev/RelaxinWebsite/releases/download/v0.1.3/Relaxin27-0.1.3.ipa",
-      "size": 97233861,
-      "sha256": "00ca6f73e6322b0bc1cbaabc8047e07ee30a37462d10ba7edc7f28b63b6e6c1a"
+      "filename": "Relaxin27-0.1.4.ipa",
+      "url": "https://github.com/owngoal-dev/RelaxinWebsite/releases/download/v0.1.4/Relaxin27-0.1.4.ipa",
+      "size": 97234055,
+      "sha256": "c20803c0222aa2a756cd74daf5e8e2cbcf96accaba70dc0b9190fb12f8938bec"
     }
   }
 }
